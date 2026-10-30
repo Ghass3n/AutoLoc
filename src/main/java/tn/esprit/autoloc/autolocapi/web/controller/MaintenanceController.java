@@ -1,5 +1,14 @@
 package tn.esprit.autoloc.autolocapi.web.controller;
 
+import tn.esprit.autoloc.autolocapi.service.IMaintenanceService;
+import tn.esprit.autoloc.autolocapi.web.dto.MaintenanceRequest;
+import tn.esprit.autoloc.autolocapi.web.dto.MaintenanceResponse;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -12,9 +21,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
-import tn.esprit.autoloc.autolocapi.domain.Maintenance;
-import tn.esprit.autoloc.autolocapi.service.IMaintenanceService;
 
+@Tag(name = "Maintenances", description = "Gestion des maintenances")
 @RestController
 @RequestMapping("/maintenances")
 @RequiredArgsConstructor
@@ -22,30 +30,58 @@ public class MaintenanceController {
 
     private final IMaintenanceService maintenanceService;
 
-    @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
-    public Maintenance create(@RequestBody Maintenance entite) {
-        return maintenanceService.create(entite);
-    }
-
-    @GetMapping("/{id}")
-    public Maintenance findById(@PathVariable Long id) {
-        return maintenanceService.findById(id);
-    }
-
+    @Operation(summary = "Lister les maintenances")
+    @ApiResponse(responseCode = "200", description = "Liste des maintenances")
     @GetMapping
-    public List<Maintenance> findAll() {
+    public List<MaintenanceResponse> findAll() {
         return maintenanceService.findAll();
     }
 
-    @PutMapping("/{id}")
-    public Maintenance update(@PathVariable Long id, @RequestBody Maintenance entite) {
-        return maintenanceService.update(id, entite);
+    @Operation(summary = "Consulter une Maintenance")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Maintenance trouve"),
+            @ApiResponse(responseCode = "404", description = "Maintenance introuvable")
+    })
+    @GetMapping("/{id}")
+    public MaintenanceResponse findById(@Parameter(description = "Identifiant") @PathVariable("id") Long id) {
+        return maintenanceService.findById(id);
     }
 
+    @Operation(summary = "Creer une Maintenance")
+    @ApiResponses({
+            @ApiResponse(responseCode = "201", description = "Maintenance cree"),
+            @ApiResponse(responseCode = "400", description = "Donnees invalides"),
+            @ApiResponse(responseCode = "404", description = "Element lie introuvable"),
+            @ApiResponse(responseCode = "409", description = "Contrainte d'integrite violee")
+    })
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public MaintenanceResponse create(@Valid @RequestBody MaintenanceRequest request) {
+        return maintenanceService.create(request);
+    }
+
+    @Operation(summary = "Modifier une Maintenance")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Maintenance modifie"),
+            @ApiResponse(responseCode = "400", description = "Donnees invalides"),
+            @ApiResponse(responseCode = "404", description = "Maintenance ou element lie introuvable"),
+            @ApiResponse(responseCode = "409", description = "Contrainte d'integrite violee")
+    })
+    @PutMapping("/{id}")
+    public MaintenanceResponse update(@Parameter(description = "Identifiant") @PathVariable("id") Long id,
+                                 @Valid @RequestBody MaintenanceRequest request) {
+        return maintenanceService.update(id, request);
+    }
+
+    @Operation(summary = "Supprimer une Maintenance")
+    @ApiResponses({
+            @ApiResponse(responseCode = "204", description = "Maintenance supprime"),
+            @ApiResponse(responseCode = "404", description = "Maintenance introuvable"),
+            @ApiResponse(responseCode = "409", description = "Maintenance encore reference par un autre element")
+    })
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteById(@PathVariable Long id) {
+    public void deleteById(@Parameter(description = "Identifiant") @PathVariable("id") Long id) {
         maintenanceService.deleteById(id);
     }
 }

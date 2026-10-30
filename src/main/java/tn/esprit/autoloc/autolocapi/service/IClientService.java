@@ -1,16 +1,17 @@
 package tn.esprit.autoloc.autolocapi.service;
 
+import tn.esprit.autoloc.autolocapi.web.dto.ClientRequest;
+import tn.esprit.autoloc.autolocapi.web.dto.ClientResponse;
 import java.util.List;
-import tn.esprit.autoloc.autolocapi.domain.Client;
 
 public interface IClientService {
-    Client create(Client entite);
+    ClientResponse create(ClientRequest request);
 
-    Client findById(Long id);
+    ClientResponse findById(Long id);
 
-    List<Client> findAll();
+    List<ClientResponse> findAll();
 
-    Client update(Long id, Client entite);
+    ClientResponse update(Long id, ClientRequest request);
 
     void deleteById(Long id);
 }

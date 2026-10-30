@@ -1,16 +1,17 @@
 package tn.esprit.autoloc.autolocapi.service;
 
+import tn.esprit.autoloc.autolocapi.web.dto.EmployeRequest;
+import tn.esprit.autoloc.autolocapi.web.dto.EmployeResponse;
 import java.util.List;
-import tn.esprit.autoloc.autolocapi.domain.Employe;
 
 public interface IEmployeService {
-    Employe create(Employe entite);
+    EmployeResponse create(EmployeRequest request);
 
-    Employe findById(Long id);
+    EmployeResponse findById(Long id);
 
-    List<Employe> findAll();
+    List<EmployeResponse> findAll();
 
-    Employe update(Long id, Employe entite);
+    EmployeResponse update(Long id, EmployeRequest request);
 
     void deleteById(Long id);
 }

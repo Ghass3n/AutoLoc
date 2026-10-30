@@ -1,51 +1,70 @@
 package tn.esprit.autoloc.autolocapi.service;
 
+import tn.esprit.autoloc.autolocapi.domain.Maintenance;
+import tn.esprit.autoloc.autolocapi.exception.ResourceNotFoundException;
+import tn.esprit.autoloc.autolocapi.mapper.MaintenanceMapper;
+import tn.esprit.autoloc.autolocapi.repository.IMaintenanceRepository;
+import tn.esprit.autoloc.autolocapi.web.dto.MaintenanceRequest;
+import tn.esprit.autoloc.autolocapi.web.dto.MaintenanceResponse;
+import tn.esprit.autoloc.autolocapi.domain.Vehicule;
+import tn.esprit.autoloc.autolocapi.repository.IVehiculeRepository;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import tn.esprit.autoloc.autolocapi.domain.Maintenance;
-import tn.esprit.autoloc.autolocapi.exception.ResourceNotFoundException;
-import tn.esprit.autoloc.autolocapi.repository.IMaintenanceRepository;
-import tn.esprit.autoloc.autolocapi.util.BeanCopy;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
+@Transactional(readOnly = true)
 public class MaintenanceServiceImpl implements IMaintenanceService {
 
     private final IMaintenanceRepository maintenanceRepository;
+    private final IVehiculeRepository vehiculeRepository;
+    private final MaintenanceMapper maintenanceMapper;
 
     @Override
-    public Maintenance create(Maintenance entite) {
-        if (entite.getIdMaintenance() != null) {
-            throw new IllegalArgumentException(
-                    "Un nouvel element ne doit pas avoir d'identifiant");
-        }
-        return maintenanceRepository.save(entite);
+    @Transactional
+    public MaintenanceResponse create(MaintenanceRequest request) {
+        Maintenance entite = maintenanceMapper.toEntity(request, findVehicule(request.vehiculeId()));
+        return maintenanceMapper.toResponse(maintenanceRepository.saveAndFlush(entite));
     }
 
     @Override
-    public Maintenance findById(Long id) {
-        return maintenanceRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Maintenance", id));
+    public MaintenanceResponse findById(Long id) {
+        return maintenanceMapper.toResponse(getOrThrow(id));
     }
 
     @Override
-    public List<Maintenance> findAll() {
-        return maintenanceRepository.findAll();
+    public List<MaintenanceResponse> findAll() {
+        return maintenanceRepository.findAll().stream()
+                .map(maintenanceMapper::toResponse)
+                .toList();
     }
 
     @Override
-    public Maintenance update(Long id, Maintenance entite) {
-        Maintenance existant = findById(id);
-        BeanCopy.copyNonNull(entite, existant);
-        return maintenanceRepository.save(existant);
+    @Transactional
+    public MaintenanceResponse update(Long id, MaintenanceRequest request) {
+        Maintenance existant = getOrThrow(id);
+        maintenanceMapper.updateEntity(request, existant, findVehicule(request.vehiculeId()));
+        return maintenanceMapper.toResponse(maintenanceRepository.saveAndFlush(existant));
     }
 
     @Override
+    @Transactional
     public void deleteById(Long id) {
         if (!maintenanceRepository.existsById(id)) {
             throw new ResourceNotFoundException("Maintenance", id);
         }
         maintenanceRepository.deleteById(id);
+        maintenanceRepository.flush();
     }
-}
+
+    private Maintenance getOrThrow(Long id) {
+        return maintenanceRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Maintenance", id));
+    }
+
+    private Vehicule findVehicule(Long vehiculeId) {
+        return vehiculeRepository.findById(vehiculeId)
+                .orElseThrow(() -> new ResourceNotFoundException("Vehicule", vehiculeId));
+    }}

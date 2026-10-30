@@ -1,16 +1,17 @@
 package tn.esprit.autoloc.autolocapi.service;
 
+import tn.esprit.autoloc.autolocapi.web.dto.VehiculeRequest;
+import tn.esprit.autoloc.autolocapi.web.dto.VehiculeResponse;
 import java.util.List;
-import tn.esprit.autoloc.autolocapi.domain.Vehicule;
 
 public interface IVehiculeService {
-    Vehicule create(Vehicule entite);
+    VehiculeResponse create(VehiculeRequest request);
 
-    Vehicule findById(Long id);
+    VehiculeResponse findById(Long id);
 
-    List<Vehicule> findAll();
+    List<VehiculeResponse> findAll();
 
-    Vehicule update(Long id, Vehicule entite);
+    VehiculeResponse update(Long id, VehiculeRequest request);
 
     void deleteById(Long id);
 }

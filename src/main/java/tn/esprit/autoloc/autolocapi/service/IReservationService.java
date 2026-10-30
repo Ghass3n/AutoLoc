@@ -1,16 +1,17 @@
 package tn.esprit.autoloc.autolocapi.service;
 
+import tn.esprit.autoloc.autolocapi.web.dto.ReservationRequest;
+import tn.esprit.autoloc.autolocapi.web.dto.ReservationResponse;
 import java.util.List;
-import tn.esprit.autoloc.autolocapi.domain.Reservation;
 
 public interface IReservationService {
-    Reservation create(Reservation entite);
+    ReservationResponse create(ReservationRequest request);
 
-    Reservation findById(Long id);
+    ReservationResponse findById(Long id);
 
-    List<Reservation> findAll();
+    List<ReservationResponse> findAll();
 
-    Reservation update(Long id, Reservation entite);
+    ReservationResponse update(Long id, ReservationRequest request);
 
     void deleteById(Long id);
 }

@@ -1,16 +1,17 @@
 package tn.esprit.autoloc.autolocapi.service;
 
+import tn.esprit.autoloc.autolocapi.web.dto.AgenceRequest;
+import tn.esprit.autoloc.autolocapi.web.dto.AgenceResponse;
 import java.util.List;
-import tn.esprit.autoloc.autolocapi.domain.Agence;
 
 public interface IAgenceService {
-    Agence create(Agence entite);
+    AgenceResponse create(AgenceRequest request);
 
-    Agence findById(Long id);
+    AgenceResponse findById(Long id);
 
-    List<Agence> findAll();
+    List<AgenceResponse> findAll();
 
-    Agence update(Long id, Agence entite);
+    AgenceResponse update(Long id, AgenceRequest request);
 
     void deleteById(Long id);
 }

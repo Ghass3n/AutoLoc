@@ -1,10 +1,14 @@
 package tn.esprit.autoloc.autolocapi.web.controller;
 
+import tn.esprit.autoloc.autolocapi.service.IContratService;
+import tn.esprit.autoloc.autolocapi.web.dto.ContratRequest;
+import tn.esprit.autoloc.autolocapi.web.dto.ContratResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -17,26 +21,20 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
-import tn.esprit.autoloc.autolocapi.domain.Contrat;
-import tn.esprit.autoloc.autolocapi.service.IContratService;
 
+@Tag(name = "Contrats", description = "Gestion des contrats de location (avec leurs paiements)")
 @RestController
 @RequestMapping("/contrats")
 @RequiredArgsConstructor
-@Tag(name = "Contrats", description = "Gestion des contrats de location")
 public class ContratController {
 
     private final IContratService contratService;
 
-    @Operation(summary = "Creer un Contrat (avec ses paiements eventuels)")
-    @ApiResponses({
-            @ApiResponse(responseCode = "201", description = "Contrat cree"),
-            @ApiResponse(responseCode = "400", description = "Donnees invalides")
-    })
-    @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
-    public Contrat create(@RequestBody Contrat entite) {
-        return contratService.create(entite);
+    @Operation(summary = "Lister les contrats")
+    @ApiResponse(responseCode = "200", description = "Liste des contrats")
+    @GetMapping
+    public List<ContratResponse> findAll() {
+        return contratService.findAll();
     }
 
     @Operation(summary = "Consulter un Contrat")
@@ -45,37 +43,45 @@ public class ContratController {
             @ApiResponse(responseCode = "404", description = "Contrat introuvable")
     })
     @GetMapping("/{id}")
-    public Contrat findById(@Parameter(description = "Identifiant du contrat") @PathVariable Long id) {
+    public ContratResponse findById(@Parameter(description = "Identifiant") @PathVariable("id") Long id) {
         return contratService.findById(id);
     }
 
-    @Operation(summary = "Lister les contrats")
-    @ApiResponse(responseCode = "200", description = "Liste des contrats")
-    @GetMapping
-    public List<Contrat> findAll() {
-        return contratService.findAll();
+    @Operation(summary = "Creer un Contrat")
+    @ApiResponses({
+            @ApiResponse(responseCode = "201", description = "Contrat cree"),
+            @ApiResponse(responseCode = "400", description = "Donnees invalides"),
+            @ApiResponse(responseCode = "404", description = "Element lie introuvable"),
+            @ApiResponse(responseCode = "409", description = "Contrainte d'integrite violee")
+    })
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public ContratResponse create(@Valid @RequestBody ContratRequest request) {
+        return contratService.create(request);
     }
 
     @Operation(summary = "Modifier un Contrat")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Contrat modifie"),
             @ApiResponse(responseCode = "400", description = "Donnees invalides"),
-            @ApiResponse(responseCode = "404", description = "Contrat introuvable")
+            @ApiResponse(responseCode = "404", description = "Contrat ou element lie introuvable"),
+            @ApiResponse(responseCode = "409", description = "Contrainte d'integrite violee")
     })
     @PutMapping("/{id}")
-    public Contrat update(@Parameter(description = "Identifiant du contrat") @PathVariable Long id,
-                          @RequestBody Contrat entite) {
-        return contratService.update(id, entite);
+    public ContratResponse update(@Parameter(description = "Identifiant") @PathVariable("id") Long id,
+                                 @Valid @RequestBody ContratRequest request) {
+        return contratService.update(id, request);
     }
 
     @Operation(summary = "Supprimer un Contrat")
     @ApiResponses({
             @ApiResponse(responseCode = "204", description = "Contrat supprime"),
-            @ApiResponse(responseCode = "404", description = "Contrat introuvable")
+            @ApiResponse(responseCode = "404", description = "Contrat introuvable"),
+            @ApiResponse(responseCode = "409", description = "Contrat encore reference par un autre element")
     })
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteById(@Parameter(description = "Identifiant du contrat") @PathVariable Long id) {
+    public void deleteById(@Parameter(description = "Identifiant") @PathVariable("id") Long id) {
         contratService.deleteById(id);
     }
 }

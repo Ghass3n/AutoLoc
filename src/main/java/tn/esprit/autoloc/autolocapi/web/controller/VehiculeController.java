@@ -1,10 +1,14 @@
 package tn.esprit.autoloc.autolocapi.web.controller;
 
+import tn.esprit.autoloc.autolocapi.service.IVehiculeService;
+import tn.esprit.autoloc.autolocapi.web.dto.VehiculeRequest;
+import tn.esprit.autoloc.autolocapi.web.dto.VehiculeResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -17,8 +21,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
-import tn.esprit.autoloc.autolocapi.domain.Vehicule;
-import tn.esprit.autoloc.autolocapi.service.IVehiculeService;
 
 @Tag(name = "Vehicules", description = "Gestion des vehicules de la flotte")
 @RestController
@@ -31,7 +33,7 @@ public class VehiculeController {
     @Operation(summary = "Lister les vehicules")
     @ApiResponse(responseCode = "200", description = "Liste des vehicules")
     @GetMapping
-    public List<Vehicule> findAll() {
+    public List<VehiculeResponse> findAll() {
         return vehiculeService.findAll();
     }
 
@@ -41,37 +43,41 @@ public class VehiculeController {
             @ApiResponse(responseCode = "404", description = "Vehicule introuvable")
     })
     @GetMapping("/{id}")
-    public Vehicule findById(@Parameter(description = "Identifiant") @PathVariable("id") Long id) {
+    public VehiculeResponse findById(@Parameter(description = "Identifiant") @PathVariable("id") Long id) {
         return vehiculeService.findById(id);
     }
 
     @Operation(summary = "Creer un Vehicule")
     @ApiResponses({
             @ApiResponse(responseCode = "201", description = "Vehicule cree"),
-            @ApiResponse(responseCode = "400", description = "Donnees invalides ou identifiant fourni")
+            @ApiResponse(responseCode = "400", description = "Donnees invalides"),
+            @ApiResponse(responseCode = "404", description = "Element lie introuvable"),
+            @ApiResponse(responseCode = "409", description = "Contrainte d'integrite violee")
     })
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Vehicule create(@RequestBody Vehicule entite) {
-        return vehiculeService.create(entite);
+    public VehiculeResponse create(@Valid @RequestBody VehiculeRequest request) {
+        return vehiculeService.create(request);
     }
 
     @Operation(summary = "Modifier un Vehicule")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Vehicule modifie"),
             @ApiResponse(responseCode = "400", description = "Donnees invalides"),
-            @ApiResponse(responseCode = "404", description = "Vehicule introuvable")
+            @ApiResponse(responseCode = "404", description = "Vehicule ou element lie introuvable"),
+            @ApiResponse(responseCode = "409", description = "Contrainte d'integrite violee")
     })
     @PutMapping("/{id}")
-    public Vehicule update(@Parameter(description = "Identifiant") @PathVariable("id") Long id,
-                        @RequestBody Vehicule entite) {
-        return vehiculeService.update(id, entite);
+    public VehiculeResponse update(@Parameter(description = "Identifiant") @PathVariable("id") Long id,
+                                 @Valid @RequestBody VehiculeRequest request) {
+        return vehiculeService.update(id, request);
     }
 
     @Operation(summary = "Supprimer un Vehicule")
     @ApiResponses({
             @ApiResponse(responseCode = "204", description = "Vehicule supprime"),
-            @ApiResponse(responseCode = "404", description = "Vehicule introuvable")
+            @ApiResponse(responseCode = "404", description = "Vehicule introuvable"),
+            @ApiResponse(responseCode = "409", description = "Vehicule encore reference par un autre element")
     })
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)

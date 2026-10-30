@@ -1,16 +1,17 @@
 package tn.esprit.autoloc.autolocapi.service;
 
+import tn.esprit.autoloc.autolocapi.web.dto.MaintenanceRequest;
+import tn.esprit.autoloc.autolocapi.web.dto.MaintenanceResponse;
 import java.util.List;
-import tn.esprit.autoloc.autolocapi.domain.Maintenance;
 
 public interface IMaintenanceService {
-    Maintenance create(Maintenance entite);
+    MaintenanceResponse create(MaintenanceRequest request);
 
-    Maintenance findById(Long id);
+    MaintenanceResponse findById(Long id);
 
-    List<Maintenance> findAll();
+    List<MaintenanceResponse> findAll();
 
-    Maintenance update(Long id, Maintenance entite);
+    MaintenanceResponse update(Long id, MaintenanceRequest request);
 
     void deleteById(Long id);
 }
