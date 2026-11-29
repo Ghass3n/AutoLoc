@@ -2,6 +2,7 @@ package tn.esprit.autoloc.autolocapi.service;
 
 import tn.esprit.autoloc.autolocapi.web.dto.MaintenanceRequest;
 import tn.esprit.autoloc.autolocapi.web.dto.MaintenanceResponse;
+import tn.esprit.autoloc.autolocapi.web.dto.VehiculeDTO;
 import java.util.List;
 
 public interface IMaintenanceService {
@@ -14,4 +15,6 @@ public interface IMaintenanceService {
     MaintenanceResponse update(Long id, MaintenanceRequest request);
 
     void deleteById(Long id);
+
+    VehiculeDTO affecterMaintenanceAvehicule(String description, String immatriculation);
 }

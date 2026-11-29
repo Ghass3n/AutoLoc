@@ -6,8 +6,14 @@ import tn.esprit.autoloc.autolocapi.mapper.ContratMapper;
 import tn.esprit.autoloc.autolocapi.repository.IContratRepository;
 import tn.esprit.autoloc.autolocapi.web.dto.ContratRequest;
 import tn.esprit.autoloc.autolocapi.web.dto.ContratResponse;
+import tn.esprit.autoloc.autolocapi.web.dto.ContratDTO;
+import tn.esprit.autoloc.autolocapi.web.dto.PaiementResponse;
 import tn.esprit.autoloc.autolocapi.domain.Reservation;
 import tn.esprit.autoloc.autolocapi.repository.IReservationRepository;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -57,6 +63,40 @@ public class ContratServiceImpl implements IContratService {
         }
         contratRepository.deleteById(id);
         contratRepository.flush();
+    }
+
+    @Override
+    @Transactional
+    public ContratDTO affecterContratAReservation(LocalDate dateSignature, LocalDate dateDebut, LocalDate dateFin) {
+        if (dateSignature == null || dateDebut == null || dateFin == null) {
+            throw new IllegalArgumentException("dateSignature, dateDebut et dateFin sont obligatoires");
+        }
+        if (dateFin.isBefore(dateDebut)) {
+            throw new IllegalArgumentException("La date de fin doit etre posterieure ou egale a la date de debut");
+        }
+        Reservation reservation = reservationRepository.findByDateDebutAndDateFin(dateDebut, dateFin)
+                .orElseThrow(() -> new ResourceNotFoundException("Reservation", dateDebut + " - " + dateFin));
+
+        Contrat contrat = reservation.getContrat();
+        if (contrat == null) {
+            contrat = new Contrat();
+            contrat.setPaiements(new ArrayList<>());
+        }
+        long jours = ChronoUnit.DAYS.between(dateDebut, dateFin) + 1;
+        BigDecimal montant = reservation.getVehicule().getTarifJournalier()
+                .multiply(BigDecimal.valueOf(jours));
+        contrat.setDateSignature(dateSignature);
+        contrat.setMontantTotal(montant);
+        contrat.setValide(true);
+        contrat.setReservation(reservation);
+
+        Contrat saved = contratRepository.saveAndFlush(contrat);
+        List<PaiementResponse> paiements = saved.getPaiements().stream()
+                .map(p -> new PaiementResponse(p.getIdPaiement(), p.getMontant(), p.getDatePaiement(),
+                        p.getModePaiement(), p.getContrat().getIdContrat()))
+                .toList();
+        return new ContratDTO(saved.getIdContrat(), saved.getDateSignature(), saved.getMontantTotal(),
+                saved.isValide(), reservation.getIdReservation(), paiements);
     }
 
     private Contrat getOrThrow(Long id) {

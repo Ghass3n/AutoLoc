@@ -2,6 +2,8 @@ package tn.esprit.autoloc.autolocapi.service;
 
 import tn.esprit.autoloc.autolocapi.web.dto.ReservationRequest;
 import tn.esprit.autoloc.autolocapi.web.dto.ReservationResponse;
+import tn.esprit.autoloc.autolocapi.web.dto.ReservationResponseDTO;
+import tn.esprit.autoloc.autolocapi.web.dto.ReservationWithContratRequestDTO;
 import java.util.List;
 
 public interface IReservationService {
@@ -14,4 +16,8 @@ public interface IReservationService {
     ReservationResponse update(Long id, ReservationRequest request);
 
     void deleteById(Long id);
+
+    ReservationResponseDTO affecterReservationAClient(Long idReservation, String nom, String prenom);
+
+    ReservationResponseDTO creerReservationEtContratAssocie(ReservationWithContratRequestDTO requestDTO);
 }

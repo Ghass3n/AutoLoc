@@ -3,6 +3,7 @@ package tn.esprit.autoloc.autolocapi.web.controller;
 import tn.esprit.autoloc.autolocapi.service.IMaintenanceService;
 import tn.esprit.autoloc.autolocapi.web.dto.MaintenanceRequest;
 import tn.esprit.autoloc.autolocapi.web.dto.MaintenanceResponse;
+import tn.esprit.autoloc.autolocapi.web.dto.VehiculeDTO;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -19,6 +20,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -83,5 +85,19 @@ public class MaintenanceController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteById(@Parameter(description = "Identifiant") @PathVariable("id") Long id) {
         maintenanceService.deleteById(id);
+    }
+
+    @Operation(summary = "Affecter une Maintenance à un véhicule")
+    @ApiResponses({
+            @ApiResponse(responseCode = "201", description = "Maintenance affectée au véhicule"),
+            @ApiResponse(responseCode = "400", description = "Données invalides"),
+            @ApiResponse(responseCode = "404", description = "Maintenance ou véhicule introuvable"),
+            @ApiResponse(responseCode = "409", description = "Contrainte d'intégrité violée")
+    })
+    @PostMapping("/affecter-vehicule")
+    @ResponseStatus(HttpStatus.CREATED)
+    public VehiculeDTO affecterMaintenanceAvehicule(@RequestParam String description,
+                                                     @RequestParam String immatriculation) {
+        return maintenanceService.affecterMaintenanceAvehicule(description, immatriculation);
     }
 }

@@ -2,6 +2,8 @@ package tn.esprit.autoloc.autolocapi.service;
 
 import tn.esprit.autoloc.autolocapi.web.dto.ContratRequest;
 import tn.esprit.autoloc.autolocapi.web.dto.ContratResponse;
+import tn.esprit.autoloc.autolocapi.web.dto.ContratDTO;
+import java.time.LocalDate;
 import java.util.List;
 
 public interface IContratService {
@@ -14,4 +16,6 @@ public interface IContratService {
     ContratResponse update(Long id, ContratRequest request);
 
     void deleteById(Long id);
+
+    ContratDTO affecterContratAReservation(LocalDate dateSignature, LocalDate dateDebut, LocalDate dateFin);
 }

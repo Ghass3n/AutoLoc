@@ -4,12 +4,14 @@ import tn.esprit.autoloc.autolocapi.domain.Vehicule;
 import tn.esprit.autoloc.autolocapi.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.autolocapi.mapper.VehiculeMapper;
 import tn.esprit.autoloc.autolocapi.repository.IVehiculeRepository;
-import tn.esprit.autoloc.autolocapi.web.dto.VehiculeRequest;
-import tn.esprit.autoloc.autolocapi.web.dto.VehiculeResponse;
 import tn.esprit.autoloc.autolocapi.domain.Agence;
 import tn.esprit.autoloc.autolocapi.domain.Equipement;
 import tn.esprit.autoloc.autolocapi.repository.IAgenceRepository;
 import tn.esprit.autoloc.autolocapi.repository.IEquipementRepository;
+import tn.esprit.autoloc.autolocapi.web.dto.VehiculeDTO;
+import tn.esprit.autoloc.autolocapi.web.dto.VehiculeRequest;
+import tn.esprit.autoloc.autolocapi.web.dto.VehiculeResponse;
+import tn.esprit.autoloc.autolocapi.web.dto.EquipementResponse;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.List;
@@ -64,6 +66,25 @@ public class VehiculeServiceImpl implements IVehiculeService {
         }
         vehiculeRepository.deleteById(id);
         vehiculeRepository.flush();
+    }
+
+    @Override
+    @Transactional
+    public VehiculeDTO affecterVehiculeAEquipement(Long idVehicule, Long idEquipement) {
+        Vehicule vehicule = vehiculeRepository.findById(idVehicule)
+                .orElseThrow(() -> new ResourceNotFoundException("Vehicule", idVehicule));
+        Equipement equipement = equipementRepository.findById(idEquipement)
+                .orElseThrow(() -> new ResourceNotFoundException("Equipement", idEquipement));
+        if (!vehicule.getEquipements().contains(equipement)) {
+            vehicule.getEquipements().add(equipement);
+        }
+        Vehicule saved = vehiculeRepository.saveAndFlush(vehicule);
+        List<EquipementResponse> equipements = saved.getEquipements().stream()
+                .map(e -> new EquipementResponse(e.getIdEquipement(), e.getLibelle()))
+                .toList();
+        return new VehiculeDTO(saved.getIdVehicule(), saved.getImmatriculation(), saved.getMarque(),
+                saved.getModele(), saved.getCategorie(), saved.getTarifJournalier(), saved.getStatut(),
+                saved.getAgence() == null ? null : saved.getAgence().getIdAgence(), equipements);
     }
 
     private Vehicule getOrThrow(Long id) {

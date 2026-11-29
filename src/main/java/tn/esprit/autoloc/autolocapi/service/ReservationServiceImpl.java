@@ -6,11 +6,17 @@ import tn.esprit.autoloc.autolocapi.mapper.ReservationMapper;
 import tn.esprit.autoloc.autolocapi.repository.IReservationRepository;
 import tn.esprit.autoloc.autolocapi.web.dto.ReservationRequest;
 import tn.esprit.autoloc.autolocapi.web.dto.ReservationResponse;
+import tn.esprit.autoloc.autolocapi.web.dto.ReservationResponseDTO;
+import tn.esprit.autoloc.autolocapi.web.dto.ReservationWithContratRequestDTO;
+import tn.esprit.autoloc.autolocapi.web.dto.ContratRequest;
 import tn.esprit.autoloc.autolocapi.domain.Client;
 import tn.esprit.autoloc.autolocapi.domain.Vehicule;
+import tn.esprit.autoloc.autolocapi.domain.Contrat;
 import tn.esprit.autoloc.autolocapi.repository.IClientRepository;
 import tn.esprit.autoloc.autolocapi.repository.IVehiculeRepository;
+import tn.esprit.autoloc.autolocapi.repository.IContratRepository;
 import java.util.List;
+import java.util.ArrayList;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -23,6 +29,7 @@ public class ReservationServiceImpl implements IReservationService {
     private final IReservationRepository reservationRepository;
     private final IClientRepository clientRepository;
     private final IVehiculeRepository vehiculeRepository;
+    private final IContratRepository contratRepository;
     private final ReservationMapper reservationMapper;
 
     @Override
@@ -62,6 +69,53 @@ public class ReservationServiceImpl implements IReservationService {
         }
         reservationRepository.deleteById(id);
         reservationRepository.flush();
+    }
+
+    @Override
+    @Transactional
+    public ReservationResponseDTO affecterReservationAClient(Long idReservation, String nom, String prenom) {
+        Reservation reservation = getOrThrow(idReservation);
+        Client client = clientRepository.findByNomAndPrenom(nom, prenom)
+                .orElseThrow(() -> new ResourceNotFoundException("Client", nom + " " + prenom));
+        reservation.setClient(client);
+        Reservation saved = reservationRepository.saveAndFlush(reservation);
+        return toReservationDTO(saved);
+    }
+
+    @Override
+    @Transactional
+    public ReservationResponseDTO creerReservationEtContratAssocie(ReservationWithContratRequestDTO requestDTO) {
+        ReservationRequest reservationRequest = requestDTO.getReservation();
+        if (reservationRequest == null) {
+            reservationRequest = new ReservationRequest(requestDTO.getDateDebut(), requestDTO.getDateFin(),
+                    requestDTO.getStatut(), requestDTO.getClientId(), requestDTO.getVehiculeId());
+        }
+
+        Reservation reservation = reservationMapper.toEntity(reservationRequest,
+                findClient(reservationRequest.clientId()), findVehicule(reservationRequest.vehiculeId()));
+        reservation = reservationRepository.saveAndFlush(reservation);
+
+        ContratRequest contratRequest = requestDTO.getContrat();
+        if (contratRequest == null) {
+            contratRequest = new ContratRequest(requestDTO.getDateSignature(),
+                    requestDTO.getMontantTotal(), requestDTO.getValide(), reservation.getIdReservation(), null);
+        }
+
+        Contrat contrat = new Contrat();
+        contrat.setDateSignature(contratRequest.dateSignature());
+        contrat.setMontantTotal(contratRequest.montantTotal());
+        contrat.setValide(contratRequest.valide());
+        contrat.setReservation(reservation);
+        contrat.setPaiements(new ArrayList<>());
+        contratRepository.saveAndFlush(contrat);
+
+        return toReservationDTO(reservation);
+    }
+
+    private ReservationResponseDTO toReservationDTO(Reservation reservation) {
+        return new ReservationResponseDTO(reservation.getIdReservation(), reservation.getDateDebut(),
+                reservation.getDateFin(), reservation.getStatut(), reservation.getClient().getIdClient(),
+                reservation.getVehicule().getIdVehicule());
     }
 
     private Reservation getOrThrow(Long id) {

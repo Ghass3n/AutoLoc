@@ -6,8 +6,11 @@ import tn.esprit.autoloc.autolocapi.mapper.MaintenanceMapper;
 import tn.esprit.autoloc.autolocapi.repository.IMaintenanceRepository;
 import tn.esprit.autoloc.autolocapi.web.dto.MaintenanceRequest;
 import tn.esprit.autoloc.autolocapi.web.dto.MaintenanceResponse;
+import tn.esprit.autoloc.autolocapi.web.dto.VehiculeDTO;
+import tn.esprit.autoloc.autolocapi.web.dto.EquipementResponse;
 import tn.esprit.autoloc.autolocapi.domain.Vehicule;
 import tn.esprit.autoloc.autolocapi.repository.IVehiculeRepository;
+import java.time.LocalDate;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -57,6 +60,25 @@ public class MaintenanceServiceImpl implements IMaintenanceService {
         }
         maintenanceRepository.deleteById(id);
         maintenanceRepository.flush();
+    }
+
+    @Override
+    @Transactional
+    public VehiculeDTO affecterMaintenanceAvehicule(String description, String immatriculation) {
+        Vehicule vehicule = vehiculeRepository.findByImmatriculation(immatriculation)
+                .orElseThrow(() -> new ResourceNotFoundException("Vehicule", immatriculation));
+        Maintenance maintenance = new Maintenance();
+        maintenance.setDescription(description);
+        maintenance.setDateDebut(LocalDate.now());
+        maintenance.setVehicule(vehicule);
+        maintenanceRepository.saveAndFlush(maintenance);
+
+        List<EquipementResponse> equipements = vehicule.getEquipements().stream()
+                .map(e -> new EquipementResponse(e.getIdEquipement(), e.getLibelle()))
+                .toList();
+        return new VehiculeDTO(vehicule.getIdVehicule(), vehicule.getImmatriculation(), vehicule.getMarque(),
+                vehicule.getModele(), vehicule.getCategorie(), vehicule.getTarifJournalier(), vehicule.getStatut(),
+                vehicule.getAgence() == null ? null : vehicule.getAgence().getIdAgence(), equipements);
     }
 
     private Maintenance getOrThrow(Long id) {
