@@ -41,6 +41,16 @@ public class ContratController {
         return contratService.findAll();
     }
 
+    @GetMapping("/client")
+    public List<ContratResponse> findContratsByClient(@RequestParam String nom, @RequestParam String prenom) {
+        return contratService.findContratsByClient(nom, prenom);
+    }
+
+    @GetMapping("/echeance")
+    public List<ContratResponse> findContratsEcheanceSousNHeures(@RequestParam int heures) {
+        return contratService.findContratsEcheanceSousNHeures(heures);
+    }
+
     @Operation(summary = "Consulter un Contrat")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Contrat trouve"),

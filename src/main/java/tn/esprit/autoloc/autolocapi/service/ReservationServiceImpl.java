@@ -1,25 +1,27 @@
 package tn.esprit.autoloc.autolocapi.service;
 
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.autoloc.autolocapi.domain.Reservation;
+import tn.esprit.autoloc.autolocapi.domain.Client;
+import tn.esprit.autoloc.autolocapi.domain.Vehicule;
+import tn.esprit.autoloc.autolocapi.domain.Contrat;
 import tn.esprit.autoloc.autolocapi.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.autolocapi.mapper.ReservationMapper;
+import tn.esprit.autoloc.autolocapi.repository.IClientRepository;
+import tn.esprit.autoloc.autolocapi.repository.IContratRepository;
 import tn.esprit.autoloc.autolocapi.repository.IReservationRepository;
+import tn.esprit.autoloc.autolocapi.repository.IVehiculeRepository;
+import tn.esprit.autoloc.autolocapi.web.dto.ContratRequest;
 import tn.esprit.autoloc.autolocapi.web.dto.ReservationRequest;
 import tn.esprit.autoloc.autolocapi.web.dto.ReservationResponse;
 import tn.esprit.autoloc.autolocapi.web.dto.ReservationResponseDTO;
 import tn.esprit.autoloc.autolocapi.web.dto.ReservationWithContratRequestDTO;
-import tn.esprit.autoloc.autolocapi.web.dto.ContratRequest;
-import tn.esprit.autoloc.autolocapi.domain.Client;
-import tn.esprit.autoloc.autolocapi.domain.Vehicule;
-import tn.esprit.autoloc.autolocapi.domain.Contrat;
-import tn.esprit.autoloc.autolocapi.repository.IClientRepository;
-import tn.esprit.autoloc.autolocapi.repository.IVehiculeRepository;
-import tn.esprit.autoloc.autolocapi.repository.IContratRepository;
-import java.util.List;
+
+import java.time.LocalDate;
 import java.util.ArrayList;
-import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -112,6 +114,18 @@ public class ReservationServiceImpl implements IReservationService {
         return toReservationDTO(reservation);
     }
 
+    @Override
+    public List<ReservationResponse> findReservationsClientVehiculeByDateFin(String nom, String prenom,
+                                                                              String immatriculation,
+                                                                              LocalDate dateDebut,
+                                                                              LocalDate dateFin) {
+        return reservationRepository.findReservationsByClientVehiculeAndDateFinBetween(
+                        nom, prenom, immatriculation, dateDebut, dateFin)
+                .stream()
+                .map(reservationMapper::toResponse)
+                .toList();
+    }
+
     private ReservationResponseDTO toReservationDTO(Reservation reservation) {
         return new ReservationResponseDTO(reservation.getIdReservation(), reservation.getDateDebut(),
                 reservation.getDateFin(), reservation.getStatut(), reservation.getClient().getIdClient(),
@@ -130,4 +144,5 @@ public class ReservationServiceImpl implements IReservationService {
     private Vehicule findVehicule(Long vehiculeId) {
         return vehiculeRepository.findById(vehiculeId)
                 .orElseThrow(() -> new ResourceNotFoundException("Vehicule", vehiculeId));
-    }}
+    }
+}

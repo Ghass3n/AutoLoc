@@ -2,6 +2,7 @@ package tn.esprit.autoloc.autolocapi.web.controller;
 
 import tn.esprit.autoloc.autolocapi.service.IAgenceService;
 import tn.esprit.autoloc.autolocapi.web.dto.AgenceRequest;
+import tn.esprit.autoloc.autolocapi.web.dto.AgenceRevenueDTO;
 import tn.esprit.autoloc.autolocapi.web.dto.AgenceResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -9,6 +10,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import java.math.BigDecimal;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -19,6 +21,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -35,6 +38,16 @@ public class AgenceController {
     @GetMapping
     public List<AgenceResponse> findAll() {
         return agenceService.findAll();
+    }
+
+    @GetMapping("/contrats/montant-superieur")
+    public List<AgenceResponse> findAgencesByMontantContratSup(@RequestParam BigDecimal montant) {
+        return agenceService.findAgencesByMontantContratSup(montant);
+    }
+
+    @GetMapping("/chiffre-affaires")
+    public List<AgenceRevenueDTO> findChiffreAffairesParAgence() {
+        return agenceService.findChiffreAffairesParAgence();
     }
 
     @Operation(summary = "Consulter une Agence")

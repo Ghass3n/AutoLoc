@@ -1,21 +1,23 @@
 package tn.esprit.autoloc.autolocapi.service;
 
+import lombok.RequiredArgsConstructor;
 import tn.esprit.autoloc.autolocapi.domain.Contrat;
+import tn.esprit.autoloc.autolocapi.domain.Reservation;
 import tn.esprit.autoloc.autolocapi.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.autolocapi.mapper.ContratMapper;
 import tn.esprit.autoloc.autolocapi.repository.IContratRepository;
+import tn.esprit.autoloc.autolocapi.repository.IReservationRepository;
+import tn.esprit.autoloc.autolocapi.web.dto.ContratDTO;
 import tn.esprit.autoloc.autolocapi.web.dto.ContratRequest;
 import tn.esprit.autoloc.autolocapi.web.dto.ContratResponse;
-import tn.esprit.autoloc.autolocapi.web.dto.ContratDTO;
 import tn.esprit.autoloc.autolocapi.web.dto.PaiementResponse;
-import tn.esprit.autoloc.autolocapi.domain.Reservation;
-import tn.esprit.autoloc.autolocapi.repository.IReservationRepository;
+
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
-import lombok.RequiredArgsConstructor;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -99,6 +101,26 @@ public class ContratServiceImpl implements IContratService {
                 saved.isValide(), reservation.getIdReservation(), paiements);
     }
 
+    @Override
+    public List<ContratResponse> findContratsByClient(String nom, String prenom) {
+        return contratRepository.findContratsByClientNomAndPrenom(nom, prenom).stream()
+                .map(contratMapper::toResponse)
+                .toList();
+    }
+
+    @Override
+    public List<ContratResponse> findContratsEcheanceSousNHeures(int heures) {
+        if (heures < 0) {
+            throw new IllegalArgumentException("Le nombre d'heures doit etre positif");
+        }
+        LocalDate dateDebut = LocalDate.now();
+        long jours = (long) Math.ceil(heures / 24.0d);
+        LocalDate dateFin = dateDebut.plusDays(jours);
+        return contratRepository.findContratsByDateFinReservationBetween(dateDebut, dateFin).stream()
+                .map(contratMapper::toResponse)
+                .toList();
+    }
+
     private Contrat getOrThrow(Long id) {
         return contratRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Contrat", id));
@@ -107,4 +129,5 @@ public class ContratServiceImpl implements IContratService {
     private Reservation findReservation(Long reservationId) {
         return reservationRepository.findById(reservationId)
                 .orElseThrow(() -> new ResourceNotFoundException("Reservation", reservationId));
-    }}
+    }
+}

@@ -11,8 +11,10 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import java.time.LocalDate;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -38,6 +40,16 @@ public class ReservationController {
     @GetMapping
     public List<ReservationResponse> findAll() {
         return reservationService.findAll();
+    }
+
+    @GetMapping("/recherche")
+    public List<ReservationResponse> findReservationsClientVehiculeByDateFin(
+            @RequestParam String nom,
+            @RequestParam String prenom,
+            @RequestParam String immatriculation,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateDebut,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateFin) {
+        return reservationService.findReservationsClientVehiculeByDateFin(nom, prenom, immatriculation, dateDebut, dateFin);
     }
 
     @Operation(summary = "Consulter une Reservation")

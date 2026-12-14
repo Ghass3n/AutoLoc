@@ -5,7 +5,10 @@ import tn.esprit.autoloc.autolocapi.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.autolocapi.mapper.AgenceMapper;
 import tn.esprit.autoloc.autolocapi.repository.IAgenceRepository;
 import tn.esprit.autoloc.autolocapi.web.dto.AgenceRequest;
+import tn.esprit.autoloc.autolocapi.web.dto.AgenceRevenueDTO;
 import tn.esprit.autoloc.autolocapi.web.dto.AgenceResponse;
+
+import java.math.BigDecimal;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -54,6 +57,18 @@ public class AgenceServiceImpl implements IAgenceService {
         }
         agenceRepository.deleteById(id);
         agenceRepository.flush();
+    }
+
+    @Override
+    public List<AgenceResponse> findAgencesByMontantContratSup(BigDecimal montant) {
+        return agenceRepository.findAgencesByContratMontantTotalGreaterThan(montant).stream()
+                .map(agenceMapper::toResponse)
+                .toList();
+    }
+
+    @Override
+    public List<AgenceRevenueDTO> findChiffreAffairesParAgence() {
+        return agenceRepository.findChiffreAffairesParAgence();
     }
 
     private Agence getOrThrow(Long id) {

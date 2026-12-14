@@ -5,9 +5,12 @@ import tn.esprit.autoloc.autolocapi.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.autolocapi.mapper.ClientMapper;
 import tn.esprit.autoloc.autolocapi.repository.IClientRepository;
 import tn.esprit.autoloc.autolocapi.web.dto.ClientRequest;
+import tn.esprit.autoloc.autolocapi.web.dto.ClientReservationCountDTO;
 import tn.esprit.autoloc.autolocapi.web.dto.ClientResponse;
+
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -54,6 +57,11 @@ public class ClientServiceImpl implements IClientService {
         }
         clientRepository.deleteById(id);
         clientRepository.flush();
+    }
+
+    @Override
+    public List<ClientReservationCountDTO> findTop5ClientsByNombreReservations() {
+        return clientRepository.findTopClientsByReservationCount(PageRequest.of(0, 5));
     }
 
     private Client getOrThrow(Long id) {

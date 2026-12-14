@@ -1,23 +1,26 @@
 package tn.esprit.autoloc.autolocapi.service;
 
-import tn.esprit.autoloc.autolocapi.domain.Vehicule;
-import tn.esprit.autoloc.autolocapi.exception.ResourceNotFoundException;
-import tn.esprit.autoloc.autolocapi.mapper.VehiculeMapper;
-import tn.esprit.autoloc.autolocapi.repository.IVehiculeRepository;
-import tn.esprit.autoloc.autolocapi.domain.Agence;
-import tn.esprit.autoloc.autolocapi.domain.Equipement;
-import tn.esprit.autoloc.autolocapi.repository.IAgenceRepository;
-import tn.esprit.autoloc.autolocapi.repository.IEquipementRepository;
-import tn.esprit.autoloc.autolocapi.web.dto.VehiculeDTO;
-import tn.esprit.autoloc.autolocapi.web.dto.VehiculeRequest;
-import tn.esprit.autoloc.autolocapi.web.dto.VehiculeResponse;
-import tn.esprit.autoloc.autolocapi.web.dto.EquipementResponse;
-import java.util.Set;
-import java.util.stream.Collectors;
-import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import tn.esprit.autoloc.autolocapi.domain.Agence;
+import tn.esprit.autoloc.autolocapi.domain.CategorieVehicule;
+import tn.esprit.autoloc.autolocapi.domain.Equipement;
+import tn.esprit.autoloc.autolocapi.domain.Vehicule;
+import tn.esprit.autoloc.autolocapi.exception.ResourceNotFoundException;
+import tn.esprit.autoloc.autolocapi.mapper.VehiculeMapper;
+import tn.esprit.autoloc.autolocapi.repository.IAgenceRepository;
+import tn.esprit.autoloc.autolocapi.repository.IEquipementRepository;
+import tn.esprit.autoloc.autolocapi.repository.IVehiculeRepository;
+import tn.esprit.autoloc.autolocapi.web.dto.EquipementResponse;
+import tn.esprit.autoloc.autolocapi.web.dto.VehiculeDTO;
+import tn.esprit.autoloc.autolocapi.web.dto.VehiculeRequest;
+import tn.esprit.autoloc.autolocapi.web.dto.VehiculeResponse;
+
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -87,6 +90,14 @@ public class VehiculeServiceImpl implements IVehiculeService {
                 saved.getAgence() == null ? null : saved.getAgence().getIdAgence(), equipements);
     }
 
+    @Override
+    public List<VehiculeResponse> findVehiculesDisponibles(String ville, CategorieVehicule categorie,
+                                                           LocalDate dateDebut, LocalDate dateFin) {
+        return vehiculeRepository.findVehiculesDisponibles(ville, categorie, dateDebut, dateFin).stream()
+                .map(vehiculeMapper::toResponse)
+                .toList();
+    }
+
     private Vehicule getOrThrow(Long id) {
         return vehiculeRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Vehicule", id));
@@ -117,4 +128,5 @@ public class VehiculeServiceImpl implements IVehiculeService {
             throw new ResourceNotFoundException("Equipement", manquant);
         }
         return trouves;
-    }}
+    }
+}

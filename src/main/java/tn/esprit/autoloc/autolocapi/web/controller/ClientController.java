@@ -2,6 +2,7 @@ package tn.esprit.autoloc.autolocapi.web.controller;
 
 import tn.esprit.autoloc.autolocapi.service.IClientService;
 import tn.esprit.autoloc.autolocapi.web.dto.ClientRequest;
+import tn.esprit.autoloc.autolocapi.web.dto.ClientReservationCountDTO;
 import tn.esprit.autoloc.autolocapi.web.dto.ClientResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -35,6 +36,11 @@ public class ClientController {
     @GetMapping
     public List<ClientResponse> findAll() {
         return clientService.findAll();
+    }
+
+    @GetMapping("/top-reservations")
+    public List<ClientReservationCountDTO> findTop5ClientsByNombreReservations() {
+        return clientService.findTop5ClientsByNombreReservations();
     }
 
     @Operation(summary = "Consulter un Client")
