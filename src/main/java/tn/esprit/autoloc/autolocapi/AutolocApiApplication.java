@@ -2,8 +2,10 @@ package tn.esprit.autoloc.autolocapi;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.annotation.EnableAspectJAutoProxy;
 
 @SpringBootApplication
+@EnableAspectJAutoProxy
 public class AutolocApiApplication {
 
     public static void main(String[] args) {
